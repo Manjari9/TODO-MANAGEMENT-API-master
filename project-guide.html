@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo Management API Guide</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --text: #222831;
+      --muted: #5b6472;
+      --panel: #ffffff;
+      --line: #dfe4ec;
+      --accent: #2f6fed;
+      --accent-dark: #214fbd;
+      --code-bg: #172033;
+      --code-text: #eef4ff;
+      --good: #188f5a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+    }
+
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+      padding: 34px 20px;
+    }
+
+    .wrap {
+      width: min(1060px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      max-width: 760px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    nav {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    nav a {
+      color: var(--accent-dark);
+      border: 1px solid var(--line);
+      background: #f9fbff;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    main {
+      padding: 28px 0 48px;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 24px;
+    }
+
+    h3 {
+      margin: 22px 0 8px;
+      font-size: 18px;
+    }
+
+    p {
+      margin: 8px 0 12px;
+    }
+
+    ul, ol {
+      padding-left: 22px;
+      margin: 8px 0 12px;
+    }
+
+    li {
+      margin: 6px 0;
+    }
+
+    code {
+      background: #edf1f7;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.95em;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 15px;
+      border-radius: 8px;
+      overflow-x: auto;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 15px;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      text-align: left;
+      padding: 10px;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f2f5fa;
+    }
+
+    .note {
+      border-left: 4px solid var(--accent);
+      background: #f3f7ff;
+      padding: 12px 14px;
+      color: #24344f;
+      margin: 14px 0;
+    }
+
+    .success {
+      border-left-color: var(--good);
+      background: #f0fbf6;
+    }
+
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .file-box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fbfcff;
+    }
+
+    .file-box strong {
+      display: block;
+      margin-bottom: 5px;
+      color: #1f3f75;
+    }
+
+    footer {
+      color: var(--muted);
+      padding: 18px 0 30px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    @media (max-width: 640px) {
+      h1 {
+        font-size: 28px;
+      }
+
+      section {
+        padding: 18px;
+      }
+
+      table {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Todo Management API - Code Guide</h1>
+      <p class="subtitle">
+        This page explains how the Todo CRUD API is organized, what each file does,
+        how the MongoDB schema works, and how to run and test the project locally.
+      </p>
+
+      <nav>
+        <a href="#overview">Overview</a>
+        <a href="#structure">Project Structure</a>
+        <a href="#schema">Todo Schema</a>
+        <a href="#api">API Routes</a>
+        <a href="#flow">Request Flow</a>
+        <a href="#run">How to Run</a>
+        <a href="#thunder">Thunder Client</a>
+        <a href="#test">How to Test</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="overview">
+      <h2>1. Project Overview</h2>
+      <p>
+        This project is a backend API for managing todo items. It is built with
+        <strong>Node.js</strong>, <strong>Express.js</strong>, <strong>MongoDB</strong>,
+        and <strong>Mongoose</strong>.
+      </p>
+      <p>
+        The API allows users to create, read, update, and delete todos. It also includes
+        a bonus route to fetch only completed todos.
+      </p>
+
+      <div class="note">
+        The server receives JSON data from the client, validates it using the Mongoose
+        schema, stores it in MongoDB, and sends JSON responses back.
+      </div>
+    </section>
+
+    <section id="structure">
+      <h2>2. Project Structure</h2>
+      <div class="file-grid">
+        <div class="file-box">
+          <strong>package.json</strong>
+          Stores project details, dependencies, and scripts like <code>npm start</code>
+          and <code>npm run dev</code>.
+        </div>
+
+        <div class="file-box">
+          <strong>.env</strong>
+          Stores private configuration such as the server port and MongoDB connection URL.
+        </div>
+
+        <div class="file-box">
+          <strong>src/server.js</strong>
+          Starts the server after a successful MongoDB connection.
+        </div>
+
+        <div class="file-box">
+          <strong>src/app.js</strong>
+          Creates the Express app, enables JSON parsing, and connects the todo routes.
+        </div>
+
+        <div class="file-box">
+          <strong>src/config/db.js</strong>
+          Handles the MongoDB connection using Mongoose.
+        </div>
+
+        <div class="file-box">
+          <strong>src/models/Todo.js</strong>
+          Defines the todo schema and validation rules.
+        </div>
+
+        <div class="file-box">
+          <strong>src/routes/todoRoutes.js</strong>
+          Defines all todo API endpoints.
+        </div>
+
+        <div class="file-box">
+          <strong>src/controllers/todoController.js</strong>
+          Contains the actual logic for create, get, update, and delete operations.
+        </div>
+      </div>
+    </section>
+
+    <section id="schema">
+      <h2>3. Todo Schema Explanation</h2>
+      <p>The todo schema is defined in <code>src/models/Todo.js</code>.</p>
+
+      <pre><code>const todoSchema = new mongoose.Schema({
+  title: {
+    type: String,
+    required: [true, 'Title is required'],
+    trim: true
+  },
+  completed: {
+    type: Boolean,
+    default: false
+  },
+  priority: {
+    type: String,
+    enum: ['low', 'medium', 'high']
+  }
+});</code></pre>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Purpose</th>
+            <th>Rule</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>title</code></td>
+            <td>Stores the todo task name.</td>
+            <td>Required and trimmed to remove extra spaces.</td>
+          </tr>
+          <tr>
+            <td><code>completed</code></td>
+            <td>Stores whether the task is finished.</td>
+            <td>Defaults to <code>false</code>.</td>
+          </tr>
+          <tr>
+            <td><code>priority</code></td>
+            <td>Stores the task priority.</td>
+            <td>Can only be <code>low</code>, <code>medium</code>, or <code>high</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="api">
+      <h2>4. API Routes</h2>
+      <p>The routes are defined in <code>src/routes/todoRoutes.js</code>.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Route</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>POST</code></td>
+            <td><code>/todos</code></td>
+            <td>Creates a new todo.</td>
+          </tr>
+          <tr>
+            <td><code>GET</code></td>
+            <td><code>/todos</code></td>
+            <td>Returns all todos.</td>
+          </tr>
+          <tr>
+            <td><code>GET</code></td>
+            <td><code>/todos/completed</code></td>
+            <td>Returns only completed todos.</td>
+          </tr>
+          <tr>
+            <td><code>GET</code></td>
+            <td><code>/todos/:id</code></td>
+            <td>Returns one todo by its MongoDB id.</td>
+          </tr>
+          <tr>
+            <td><code>PUT</code></td>
+            <td><code>/todos/:id</code></td>
+            <td>Updates a todo by id.</td>
+          </tr>
+          <tr>
+            <td><code>DELETE</code></td>
+            <td><code>/todos/:id</code></td>
+            <td>Deletes a todo by id.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="flow">
+      <h2>5. How the Code Works</h2>
+
+      <h3>Step 1: Server starts</h3>
+      <p>
+        <code>src/server.js</code> imports the Express app and the database connection.
+        The server starts only after MongoDB connects successfully.
+      </p>
+
+      <pre><code>connectDB()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  });</code></pre>
+
+      <h3>Step 2: App receives requests</h3>
+      <p>
+        <code>src/app.js</code> uses <code>express.json()</code>, which allows the API
+        to read JSON request bodies.
+      </p>
+
+      <pre><code>app.use(express.json());
+app.use('/todos', todoRoutes);</code></pre>
+
+      <h3>Step 3: Router sends request to controller</h3>
+      <p>
+        The router maps each URL to the correct controller function.
+      </p>
+
+      <pre><code>router.post('/', createTodo);
+router.get('/', getTodos);
+router.get('/completed', getCompletedTodos);
+router.get('/:id', getTodoById);
+router.put('/:id', updateTodo);
+router.delete('/:id', deleteTodo);</code></pre>
+
+      <h3>Step 4: Controller talks to MongoDB</h3>
+      <p>
+        Controller functions use the <code>Todo</code> model to create, find, update,
+        and delete records in MongoDB.
+      </p>
+
+      <pre><code>const todos = await Todo.find().sort({ createdAt: -1 });</code></pre>
+    </section>
+
+    <section id="run">
+      <h2>6. How to Run the Project</h2>
+      <ol>
+        <li>Open the project folder in VS Code.</li>
+        <li>Open the terminal in the project root folder.</li>
+        <li>Make sure MongoDB is running on your computer.</li>
+        <li>Install dependencies.</li>
+      </ol>
+
+      <pre><code>npm install</code></pre>
+
+      <p>Check the <code>.env</code> file. It should contain:</p>
+
+      <pre><code>PORT=5000
+MONGO_URI=mongodb://127.0.0.1:27017/todo_management</code></pre>
+
+      <p>Start the server in development mode:</p>
+
+      <pre><code>npm run dev</code></pre>
+
+      <p>Or start it normally:</p>
+
+      <pre><code>npm start</code></pre>
+
+      <div class="note success">
+        If everything is correct, the terminal should show:
+        <br>
+        <code>Server running on port 5000</code>
+      </div>
+    </section>
+
+    <section id="test">
+      <h2>7. How to Test the API</h2>
+      <p>
+        You can test the API with Postman, Thunder Client, or PowerShell using
+        <code>curl.exe</code>.
+      </p>
+
+      <h3 id="thunder">Using Thunder Client in VS Code</h3>
+      <ol>
+        <li>Install the <strong>Thunder Client</strong> extension in VS Code.</li>
+        <li>Start the API server with <code>npm run dev</code>.</li>
+        <li>Open Thunder Client from the left sidebar.</li>
+        <li>Click <strong>New Request</strong>.</li>
+        <li>Select the request method, such as <code>POST</code>, <code>GET</code>, <code>PUT</code>, or <code>DELETE</code>.</li>
+        <li>Enter the API URL, for example <code>http://localhost:5000/todos</code>.</li>
+        <li>For <code>POST</code> and <code>PUT</code> requests, open the <strong>Body</strong> tab and choose <strong>JSON</strong>.</li>
+        <li>Add the JSON data and click <strong>Send</strong>.</li>
+      </ol>
+
+      <p>For creating a todo in Thunder Client, use:</p>
+      <pre><code>Method: POST
+URL: http://localhost:5000/todos
+Body JSON:
+{
+  "title": "Complete assignment",
+  "priority": "high"
+}</code></pre>
+
+      <p>For updating a todo as completed, use the todo id in the URL:</p>
+      <pre><code>Method: PUT
+URL: http://localhost:5000/todos/YOUR_TODO_ID
+Body JSON:
+{
+  "completed": true
+}</code></pre>
+
+      <h3>Thunder Client Requests for All APIs</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Thunder Client Setup</th>
+            <th>What to Check</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Create a new task</td>
+            <td>
+              Method: <code>POST</code><br>
+              URL: <code>http://localhost:5000/todos</code><br>
+              Body JSON:
+              <pre><code>{
+  "title": "Complete assignment",
+  "priority": "high"
+}</code></pre>
+            </td>
+            <td>
+              Response should contain the new todo with <code>_id</code>,
+              <code>title</code>, <code>completed: false</code>, and
+              <code>priority</code>.
+            </td>
+          </tr>
+          <tr>
+            <td>Check all assigned tasks</td>
+            <td>
+              Method: <code>GET</code><br>
+              URL: <code>http://localhost:5000/todos</code>
+            </td>
+            <td>
+              Response should show every todo stored in MongoDB. This is where you
+              check all assigned or created tasks.
+            </td>
+          </tr>
+          <tr>
+            <td>Check one task by id</td>
+            <td>
+              Method: <code>GET</code><br>
+              URL: <code>http://localhost:5000/todos/YOUR_TODO_ID</code>
+            </td>
+            <td>
+              Response should show only the todo whose <code>_id</code> matches the id
+              in the URL.
+            </td>
+          </tr>
+          <tr>
+            <td>Mark task as completed</td>
+            <td>
+              Method: <code>PUT</code><br>
+              URL: <code>http://localhost:5000/todos/YOUR_TODO_ID</code><br>
+              Body JSON:
+              <pre><code>{
+  "completed": true
+}</code></pre>
+            </td>
+            <td>
+              Response should show the same todo with <code>completed: true</code>.
+            </td>
+          </tr>
+          <tr>
+            <td>Check completed tasks only</td>
+            <td>
+              Method: <code>GET</code><br>
+              URL: <code>http://localhost:5000/todos/completed</code>
+            </td>
+            <td>
+              Response should show only tasks where <code>completed</code> is
+              <code>true</code>.
+            </td>
+          </tr>
+          <tr>
+            <td>Update task details</td>
+            <td>
+              Method: <code>PUT</code><br>
+              URL: <code>http://localhost:5000/todos/YOUR_TODO_ID</code><br>
+              Body JSON:
+              <pre><code>{
+  "title": "Updated task title",
+  "priority": "medium"
+}</code></pre>
+            </td>
+            <td>
+              Response should show the updated <code>title</code> and
+              <code>priority</code>.
+            </td>
+          </tr>
+          <tr>
+            <td>Delete a task</td>
+            <td>
+              Method: <code>DELETE</code><br>
+              URL: <code>http://localhost:5000/todos/YOUR_TODO_ID</code>
+            </td>
+            <td>
+              Response should show <code>Todo deleted successfully</code>. After that,
+              <code>GET /todos</code> should not show that todo.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="note">
+        In Thunder Client, the response appears in the lower response panel. If the
+        request creates a todo, copy the returned <code>_id</code> value and use it for
+        <code>GET /todos/:id</code>, <code>PUT /todos/:id</code>, and
+        <code>DELETE /todos/:id</code>.
+      </div>
+
+      <h3>Create a todo</h3>
+      <pre><code>curl.exe -X POST http://localhost:5000/todos -H "Content-Type: application/json" -d "{\"title\":\"Complete assignment\",\"priority\":\"high\"}"</code></pre>
+
+      <h3>Get all todos</h3>
+      <pre><code>curl.exe http://localhost:5000/todos</code></pre>
+
+      <h3>Get completed todos</h3>
+      <pre><code>curl.exe http://localhost:5000/todos/completed</code></pre>
+
+      <h3>Get one todo by id</h3>
+      <pre><code>curl.exe http://localhost:5000/todos/YOUR_TODO_ID</code></pre>
+
+      <h3>Update a todo</h3>
+      <pre><code>curl.exe -X PUT http://localhost:5000/todos/YOUR_TODO_ID -H "Content-Type: application/json" -d "{\"completed\":true}"</code></pre>
+
+      <h3>Delete a todo</h3>
+      <pre><code>curl.exe -X DELETE http://localhost:5000/todos/YOUR_TODO_ID</code></pre>
+
+      <div class="note">
+        Replace <code>YOUR_TODO_ID</code> with the <code>_id</code> value returned when
+        you create or list todos.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Todo Management API guide
+  </footer>
+</body>
+</html>
